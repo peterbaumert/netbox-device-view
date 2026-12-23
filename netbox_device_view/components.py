@@ -10,24 +10,14 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 
-from dcim.constants import MODULE_TOKEN
 from dcim.models import (
     Cable,
     ConsolePort,
-    ConsolePortTemplate,
     ConsoleServerPort,
-    ConsoleServerPortTemplate,
     FrontPort,
-    FrontPortTemplate,
     Interface,
-    InterfaceTemplate,
     Module,
-    PowerOutlet,
-    PowerOutletTemplate,
-    PowerPort,
-    PowerPortTemplate,
     RearPort,
-    RearPortTemplate,
 )
 from dcim.models.device_components import PathEndpoint
 from django.contrib.contenttypes.prefetch import GenericPrefetch
@@ -37,17 +27,7 @@ from .models import DeviceView
 
 # The component types that a layout key binds to.
 LAYOUT_MODELS = (Interface, ConsolePort, ConsoleServerPort, FrontPort, RearPort)
-BINDABLE_MODELS = (*LAYOUT_MODELS, PowerPort, PowerOutlet)
 
-_TEMPLATE_MODELS = {
-    Interface: InterfaceTemplate,
-    ConsolePort: ConsolePortTemplate,
-    ConsoleServerPort: ConsoleServerPortTemplate,
-    FrontPort: FrontPortTemplate,
-    RearPort: RearPortTemplate,
-    PowerPort: PowerPortTemplate,
-    PowerOutlet: PowerOutletTemplate,
-}
 logger = logging.getLogger(__name__)
 _HEX_COLOR_RE = re.compile(r"^[0-9A-Fa-f]{6}$")
 _EXCLUDED_TYPES = {Interface: ("virtual", "lag")}
@@ -105,16 +85,9 @@ class ComponentState:
     enabled: bool | None
     # The cable facts come only from a cable that the user can view.
     cable: Cable | None
-    marked_connected: bool
-    # None where the component type has no cable path.
-    path_complete: bool | None
     # The peers that the user can view: the far ends of the path, else the link peers.
     peers: list
     connection_state: str
-
-    @property
-    def cable_status(self):
-        return self.cable.status if self.cable else None
 
     @property
     def cable_color(self):
@@ -147,10 +120,6 @@ class ComponentState:
             )
             return None
         return f"#{self.cable_color}"
-
-    @property
-    def occupied(self):
-        return self.cable_status is not None
 
     @property
     def object_type(self):
@@ -228,10 +197,12 @@ def _queryset(model, device, user):
     return queryset
 
 
-def device_components(device, user, models=LAYOUT_MODELS):
-    """Return a ComponentState for each component of ``models`` on ``device`` that ``user`` can view."""
+def device_components(device, user):
+    """Return a ComponentState for each component of ``device`` that ``user`` can view and a layout key can bind to."""
     components = [
-        component for model in models for component in _queryset(model, device, user)
+        component
+        for model in LAYOUT_MODELS
+        for component in _queryset(model, device, user)
     ]
     return component_states(components, user)
 
@@ -312,18 +283,10 @@ def _state(component, link_peers, endpoints, cable_visible):
         connection_state = ENABLED
     else:
         connection_state = DISABLED
-    path = getattr(component, "_path", None)
     return ComponentState(
         component=component,
         enabled=enabled,
         cable=cable,
-        marked_connected=component.mark_connected,
-        path_complete=(
-            # A path is complete only to an endpoint that the user can view.
-            bool(linked and endpoints and path and path.is_complete)
-            if isinstance(component, PathEndpoint)
-            else None
-        ),
         peers=endpoints or link_peers,
         connection_state=connection_state,
     )
@@ -339,35 +302,3 @@ def bind_layout(states, face=None):
             state
         )
     return bindings
-
-
-def resolve_name(model, name, module) -> str | None:
-    """Return the name that NetBox gives a ``model`` component of ``module`` from the template name ``name``.
-
-    None when the ``{module}`` tokens do not fit the depth of the bay of ``module``.
-    """
-    try:
-        resolved = _TEMPLATE_MODELS[model](name=name).resolve_name(module)
-    except ValueError:
-        return None
-    # NetBox 4.5.0 leaves the extra tokens in the name instead of raising ValueError.
-    return None if MODULE_TOKEN in resolved else resolved
-
-
-def find(states, model, name, module=None):
-    """Return the states of ``model`` components named ``name`` in the scope of ``module``.
-
-    Without ``module`` the scope is the components with no module. With
-    ``module``, ``name`` is a NetBox template name and its ``{module}`` tokens
-    resolve the way NetBox names the components of that module.
-    """
-    if module is not None:
-        name = resolve_name(model, name, module)
-    module_id = module.pk if module is not None else None
-    return [
-        state
-        for state in states
-        if type(state.component) is model
-        and state.component.name == name
-        and state.component.module_id == module_id
-    ]

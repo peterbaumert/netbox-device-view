@@ -13,13 +13,10 @@ from dcim.models import (
     DeviceType,
     FrontPort,
     Interface,
-    InterfaceTemplate,
     Manufacturer,
     Module,
     ModuleBay,
     ModuleType,
-    PowerPort,
-    PowerPortTemplate,
     RearPort,
     Site,
     VirtualChassis,
@@ -31,12 +28,6 @@ from rest_framework.test import APIClient
 from users.constants import TOKEN_PREFIX
 from users.models import ObjectPermission, Token, User
 
-from netbox_device_view.components import (
-    BINDABLE_MODELS,
-    device_components,
-    find,
-    resolve_name,
-)
 from netbox_device_view.models import DeviceView, RenderMode
 
 from .browser import browser_page
@@ -662,70 +653,6 @@ class VirtualChassisTests(ResolverTestBase):
         self.assertEqual(panels["2"].strip(), "")
 
 
-class TypedLookupTests(ResolverTestBase):
-    """find() resolves a binding by component type, exact name and device or module scope."""
-
-    @classmethod
-    def setUpTestData(cls):
-        super().setUpTestData()
-        module_type = ModuleType.objects.create(
-            manufacturer=cls.manufacturer, model="NM-8X"
-        )
-        InterfaceTemplate.objects.create(
-            module_type=module_type, name="Te1/{module}/1", type="10gbase-x-sfpp"
-        )
-        PowerPortTemplate.objects.create(module_type=module_type, name="PS")
-        cls.module = Module.objects.create(
-            device=cls.device,
-            module_bay=ModuleBay.objects.create(
-                device=cls.device, name="Network Module", position="1"
-            ),
-            module_type=module_type,
-        )
-        cls.gi1 = Interface.objects.create(
-            device=cls.device, name="Gi1", type="1000base-t"
-        )
-        cls.console = ConsolePort.objects.create(device=cls.device, name="Gi1")
-
-    def _states(self):
-        return device_components(self.device, self.user, models=BINDABLE_MODELS)
-
-    def _found(self, model, name, module=None):
-        return [state.component for state in find(self._states(), model, name, module)]
-
-    def test_a_device_binding_finds_the_component_of_that_type(self):
-        self.assertEqual(self._found(Interface, "Gi1"), [self.gi1])
-        self.assertEqual(self._found(ConsolePort, "Gi1"), [self.console])
-
-    def test_a_device_binding_does_not_find_module_components(self):
-        self.assertEqual(self._found(Interface, "Te1/1/1"), [])
-
-    def test_a_module_binding_resolves_the_module_token(self):
-        self.assertEqual(
-            self._found(Interface, "Te1/{module}/1", self.module),
-            [Interface.objects.get(module=self.module)],
-        )
-        self.assertEqual(
-            self._found(PowerPort, "PS", self.module),
-            [PowerPort.objects.get(module=self.module)],
-        )
-
-    def test_a_module_binding_does_not_find_device_components(self):
-        self.assertEqual(self._found(Interface, "Gi1", self.module), [])
-
-    def test_a_name_with_more_module_tokens_than_bay_levels_finds_nothing(self):
-        self.assertIsNone(resolve_name(Interface, "Te{module}/{module}", self.module))
-        self.assertEqual(self._found(Interface, "Te{module}/{module}", self.module), [])
-
-    def test_a_name_with_one_module_token_resolves_to_the_bay_position(self):
-        self.assertEqual(
-            resolve_name(Interface, "Te1/{module}/1", self.module), "Te1/1/1"
-        )
-
-    def test_a_missing_component_is_not_found(self):
-        self.assertEqual(self._found(Interface, "Gi2"), [])
-
-
 class HiddenObjectTests(ResolverTestBase):
     """A hidden cable, module or peer renders as an absent one."""
 
@@ -806,15 +733,6 @@ class HiddenObjectTests(ResolverTestBase):
                     ],
                     ["enabled"],
                 )
-
-    def test_a_hidden_far_end_does_not_complete_the_path(self):
-        for user, path_complete in (
-            (self.user, False),
-            (User.objects.get(username="admin"), True),
-        ):
-            with self.subTest(user.username):
-                (state,) = device_components(self.near, user)
-                self.assertIs(state.path_complete, path_complete)
 
     def test_a_component_of_a_hidden_module_is_absent(self):
         self.assertNotIn(
