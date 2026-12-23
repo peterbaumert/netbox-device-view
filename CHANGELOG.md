@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* resolve device view components in one module ([#80](https://github.com/peterbaumert/netbox-device-view/issues/80)) ([8d45484](https://github.com/peterbaumert/netbox-device-view/commit/8d454843be9b25de30502b57705995dc789f3310))
+
+
+### Documentation
+
+* remove link to the private netbox-companion repository ([#78](https://github.com/peterbaumert/netbox-device-view/issues/78)) ([48fb41a](https://github.com/peterbaumert/netbox-device-view/commit/48fb41ae1914a7df902fd55636c6f1a8a48956aa))
+* thank marcinpsk in the 0.5.0 changelog ([8dfe286](https://github.com/peterbaumert/netbox-device-view/commit/8dfe286e8b3b39e61bdbf7436edf1df49b6247ba))
+
 ## [0.5.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.4.0...v0.5.0) (2026-11-17)
 
 
