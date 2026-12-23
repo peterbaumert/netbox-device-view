@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* resolve device view components in one module ([#80](https://github.com/peterbaumert/netbox-device-view/issues/80)) ([8d45484](https://github.com/peterbaumert/netbox-device-view/commit/8d454843be9b25de30502b57705995dc789f3310))
+
+
+### Documentation
+
+* remove link to the private netbox-companion repository ([#78](https://github.com/peterbaumert/netbox-device-view/issues/78)) ([48fb41a](https://github.com/peterbaumert/netbox-device-view/commit/48fb41ae1914a7df902fd55636c6f1a8a48956aa))
+* thank marcinpsk in the 0.5.0 changelog ([8dfe286](https://github.com/peterbaumert/netbox-device-view/commit/8dfe286e8b3b39e61bdbf7436edf1df49b6247ba))
+
+### Upgrade notes
+
+* **Shared port keys:** when two or more components on one face have the same layout key (for example an interface `Console` and a console port `Console`), the element is now a grey, dashed cell that links to none of them. Its popover lists each component.
+* **Rendered-layout API:** such an element no longer has a hotspot. It is in the new `ambiguous` list of the panel, with its candidates. `schema_version` stays `1`, so clients must ignore fields that they do not know. A front port now binds only on the front face, and a rear port only on the rear face.
+* **CSS mode colours:** CSS mode now uses the same port states as SVG mode. An interface with a cable but no far end is yellow, an unconnected console, console-server, front or rear port is grey instead of red, and a connected interface that is disabled is green with an X icon.
+* **Cable Colors:** a port without a cable keeps its status colour. Only a cable without a colour shows the stripes.
+* **Permissions:** the ports of a module that the user cannot view are hidden. Read-only roles need the **view** permission on **Module** (`dcim.module`) to see them.
+* Run `collectstatic` after the upgrade, because the style sheets changed.
+
 ## [0.5.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.4.0...v0.5.0) (2026-11-17)
 
 
