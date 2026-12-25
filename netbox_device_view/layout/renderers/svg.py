@@ -82,6 +82,7 @@ from ..model import (
     NormalizedLayout,
     PlacedElement,
 )
+from .hardware import render_shape
 
 # ── Layout constants ───────────────────────────────────────────────────────────
 
@@ -387,6 +388,12 @@ def _render_element(
     w, h = element_dims(el, canvas)
     cs = cell_size(canvas)
 
+    art = next((c[7:] for c in el.css_classes if c.startswith("dv-art-")), None)
+    if art and el.kind in (ElementKind.LABEL, ElementKind.BLANK):
+        decorated = render_shape(art, x, y, w, h, el.label or "", pad)
+        if decorated:
+            return decorated
+
     if el.kind == ElementKind.LABEL:
         return _render_label_element(el, x, y, w, h, pad)
     if el.kind == ElementKind.SPACER:
@@ -445,18 +452,55 @@ def _render_port_element(
             f' fill="{fill}" stroke="{COLOUR_BORDER}" stroke-width="1"/>'
         ),
     ]
-    if cell.dot:
-        lines.append(
-            f'{pad}  <circle class="dv-partial-dot" cx="{x + w - 3}" cy="{y + 3}" r="2.5"/>'
-        )
-
     # Only show text if the cell is wide or tall enough to fit it
-    if w >= 10 and h >= 8:
+    art = next((c[7:] for c in el.css_classes if c.startswith("dv-art-")), None)
+    if (
+        art
+        in (
+            "rj45",
+            "sfp",
+            "usb-micro",
+            "usb-b",
+            "usb2",
+            "usb3",
+            "serial",
+            "vga",
+            "c13",
+            "c14",
+        )
+        and w >= 10
+        and h >= 8
+    ):
+        # Keep the original status outline and interactive group. The extra SVG
+        # is pointer-transparent and never contributes a hotspot.
+        if w < 50 or h < 30:
+            lines.extend(
+                render_shape(
+                    art, x + 1, y + 1, max(1, w - 2), max(1, h - 9), "", pad + "  "
+                )
+            )
+            lines.append(
+                f'{pad}  <text class="dv-port-label" x="{cx}" y="{y+h-4}" '
+                f'text-anchor="middle" dominant-baseline="central" font-size="{FONT_SIZE}" '
+                f'fill="{COLOUR_LABEL_TEXT}" pointer-events="none">{safe_label}</text>'
+            )
+        else:
+            lines.extend(
+                render_shape(
+                    art, x + 2, y + 2, max(1, w - 4), max(1, h - 4), label, pad + "  "
+                )
+            )
+    elif w >= 10 and h >= 8:
         lines.append(
             f'{pad}  <text class="dv-port-label" x="{cx}" y="{cy}"'
             f' text-anchor="middle" dominant-baseline="central"'
             f' font-size="{FONT_SIZE}" fill="{COLOUR_LABEL_TEXT}"'
             f' pointer-events="none">{safe_label}</text>'
+        )
+
+    if cell.dot:
+        lines.append(
+            f'{pad}  <circle class="dv-partial-dot" cx="{x + w - 3}" cy="{y + 3}" r="2.5"/>'
         )
 
     lines.append(f"{pad}</g>")
