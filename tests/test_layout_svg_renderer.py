@@ -871,3 +871,42 @@ def test_css_classes_of_a_lenient_local_layout_are_escaped():
     svg = render(layout)
     assert 'onmouseover="alert(1)' not in svg
     assert "x&quot; onmouseover=&quot;alert(1)" in svg
+
+
+def test_opt_in_hardware_shapes_preserve_port_hotspot_and_escape_label():
+    import xml.etree.ElementTree as ET
+
+    y = """
+version: 1
+canvas: {columns: 12, rows: 4, cell_size: 16}
+views:
+  front:
+    elements:
+      - {kind: blank, key: fan, at: {row: 1, col: 1}, span: {rows: 3, cols: 4}, css_classes: [dv-art-fan]}
+      - {kind: interface, key: lan-1, label: "<LAN>", at: {row: 1, col: 6}, span: {rows: 3, cols: 4}, css_classes: [dv-art-rj45]}
+      - {kind: label, key: unknown, label: "fallback", at: {row: 4, col: 1}, span: {rows: 1, cols: 4}, css_classes: [dv-art-unknown]}
+"""
+    markup = render(parse(y))
+    tree = ET.fromstring(markup)
+    assert "dv-art-rj45" in markup
+    assert "&lt;LAN&gt;" in markup
+    assert "fallback" in markup
+    assert [
+        e.attrib["data-stylename"] for e in tree.iter() if "data-stylename" in e.attrib
+    ] == ["lan-1"]
+
+
+def test_hardware_shape_keeps_partial_connection_dot_on_top():
+    from netbox_device_view.layout.renderers.svg import PortCell
+
+    layout = parse("""
+version: 1
+canvas: {columns: 4, rows: 4, cell_size: 16}
+views:
+  front:
+    elements:
+      - {kind: interface, key: lan-1, at: {row: 1, col: 1}, span: {rows: 3, cols: 4}, css_classes: [dv-art-rj45]}
+""")
+    markup = render(layout, cells={"front": {"lan-1": PortCell(dot=True)}})
+    assert "dv-partial-dot" in markup
+    assert markup.index("dv-partial-dot") > markup.index('pointer-events="none"')
