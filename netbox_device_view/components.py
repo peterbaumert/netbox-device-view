@@ -51,8 +51,8 @@ def derive_interface_key(name):
     # Predictable Linux interface names encode topology in the entire name.
     # Treating these like Cisco-style numbered ports can collapse distinct NICs.
     if re.fullmatch(
-        r"(?:en|wl|ww)(?:o\d+|s\d+|p\d+s\d+|x[0-9a-f]{12})"
-        r"(?:f\d+)?(?:np\d+|d\d+)?(?:\.\d+)?",
+        r"(?:en|wl|ww|ib)(?:o\d+|s\d+|(?:p\d+)?p\d+s\d+|x[0-9a-f]{12})"
+        r"(?:f\d+)?(?:np\d+|d\d+)?(?:v\d+)?(?:\.\d+)?",
         name.lower(),
     ):
         return name.lower()
