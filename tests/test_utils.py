@@ -69,6 +69,22 @@ class TestInterfaceKey:
         # Management0 → management-0
         assert self._run("Management0") == "management-0"
 
+    def test_predictable_linux_interface_names(self):
+        names = [
+            "enp3s0",
+            "enp4s0",
+            "enp12s0",
+            "enp13s0",
+            "enp5s0f1np1",
+            "eno1",
+            "ens4",
+            "enx001122aabbcc",
+            "wlp2s0",
+            "enp3s0.100",
+        ]
+        assert [self._run(name) for name in names] == names
+        assert self._run("ENP3S0") == "enp3s0"
+
     # --- purely numeric name -------------------------------------------------
 
     def test_numeric_gets_p_prefix(self):
