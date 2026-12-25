@@ -25,11 +25,14 @@ Each interface and port is mapped to a `stylename` used as the CSS grid-area nam
 | `GigabitEthernet0/1` | `gigabitethernet-1` |
 | `Management0` | `management-0` |
 | `eth0` | `eth-0` |
+| `enp3s0` | `enp3s0` |
+| `enp4s0` | `enp4s0` |
 | `1` (numeric only) | `p1` |
 
 **Rules:**
 
 - Names are lowercased
+- Recognized predictable Linux interface names keep their complete name (including topology digits). Existing layouts using the old abbreviated key may need to update the key to the full interface name.
 - For the 3-part Cisco format `Type{dev}/{module}/{port}`, stylename is `type{module}-{port}`
 - For the 2-part format `Type{dev}/{port}`, stylename is `type-{port}`
 - All other names: non-alphanumeric/dot characters replaced with `-`
