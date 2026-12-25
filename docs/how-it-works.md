@@ -27,12 +27,17 @@ Each interface and port is mapped to a `stylename` used as the CSS grid-area nam
 | `eth0` | `eth-0` |
 | `enp3s0` | `enp3s0` |
 | `enp4s0` | `enp4s0` |
+| `enP2p1s0` | `enp2p1s0` |
+| `enp3s0v1` | `enp3s0v1` |
+| `ibp3s0` | `ibp3s0` |
+| `eno1` | `eno1` |
+| `ens4` | `ens4` |
 | `1` (numeric only) | `p1` |
 
 **Rules:**
 
 - Names are lowercased
-- Recognized predictable Linux interface names keep their complete name (including topology digits). Existing layouts using the old abbreviated key may need to update the key to the full interface name.
+- Recognized predictable Linux interface names keep their complete name (including topology digits). Existing layouts using old abbreviated keys must update them to keep the corresponding ports bound; for example, change `eno-1` to `eno1` for `eno1`, and `ens-4` to `ens4` for `ens4`. Update YAML element keys or CSS grid-area names as appropriate.
 - For the 3-part Cisco format `Type{dev}/{module}/{port}`, stylename is `type{module}-{port}`
 - For the 2-part format `Type{dev}/{port}`, stylename is `type-{port}`
 - All other names: non-alphanumeric/dot characters replaced with `-`
