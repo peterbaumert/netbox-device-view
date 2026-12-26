@@ -48,6 +48,14 @@ AMBIGUOUS = "ambiguous"
 
 
 def derive_interface_key(name):
+    # Predictable Linux interface names encode topology in the entire name.
+    # Treating these like Cisco-style numbered ports can collapse distinct NICs.
+    if re.fullmatch(
+        r"(?:en|wl|ww|ib)(?:o\d+|s\d+|(?:p\d+)?p\d+s\d+|x[0-9a-f]{12})"
+        r"(?:f\d+)?(?:np\d+|d\d+)?(?:v\d+)?(?:\.\d+)?",
+        name.lower(),
+    ):
+        return name.lower()
     regex = r"^(?P<type>([a-zA-Z\-_]*))(\/|(?P<dev>[0-9]+).|\s)?((?P<module>[0-9]+).|\s)?((?P<port>[0-9]+))$"
     matches = re.search(regex, name.lower())
     if matches:
