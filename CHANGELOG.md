@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.6.0...v0.7.0) (2026-12-26)
+
+
+### Features
+
+* add opt-in SVG hardware artwork for device layouts ([#82](https://github.com/peterbaumert/netbox-device-view/issues/82)) ([c75dd14](https://github.com/peterbaumert/netbox-device-view/commit/c75dd146f1e5699cb9430de4b2c07d584a311376))
+
+
+### Bug Fixes
+
+* preserve predictable Linux interface names as layout keys ([#81](https://github.com/peterbaumert/netbox-device-view/issues/81)) ([63ff325](https://github.com/peterbaumert/netbox-device-view/commit/63ff325e339b0171526a30e6a89b457012b04978))
+* resolve name placeholders in the layout key preview ([#85](https://github.com/peterbaumert/netbox-device-view/issues/85)) ([dd9b199](https://github.com/peterbaumert/netbox-device-view/commit/dd9b199545487f9c5158eb3fc88512a9a29c533d))
+
+
+### Documentation
+
+* correct port keys in the Cisco examples ([#84](https://github.com/peterbaumert/netbox-device-view/issues/84)) ([e192445](https://github.com/peterbaumert/netbox-device-view/commit/e192445e64ee59656bc201da6a2c39f575803fa7))
+
 ## [0.6.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
