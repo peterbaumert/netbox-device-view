@@ -16,7 +16,7 @@ views:
         at: {row: 1, col: 1}
 
       - kind: console-port
-        key: con0
+        key: con-0
         at: {row: 2, col: 1}
 
       # Col 2: blank — spans both rows
