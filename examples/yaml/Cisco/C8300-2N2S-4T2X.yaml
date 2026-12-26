@@ -14,7 +14,7 @@ views:
           - kind: blank
             key: "x1"
           - kind: console-port
-            key: "con-0"
+            key: "con0"
           - kind: spacer
             key: "s1"
           - kind: interface
