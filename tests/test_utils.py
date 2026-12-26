@@ -10,20 +10,29 @@ import types
 from unittest.mock import MagicMock
 
 from dcim.models import (
+    ConsolePortTemplate,
+    ConsoleServerPortTemplate,
     Device,
     DeviceRole,
     DeviceType,
+    FrontPortTemplate,
     Interface,
+    InterfaceTemplate,
     Manufacturer,
+    RearPortTemplate,
     Site,
     VirtualChassis,
 )
 from django.test import TestCase
 from users.models import User
 
-from netbox_device_view.components import derive_interface_key, derive_port_key
+from netbox_device_view.components import (
+    derive_interface_key,
+    derive_port_key,
+    layout_key,
+)
 from netbox_device_view.models import DeviceView
-from netbox_device_view.utils import prepare
+from netbox_device_view.utils import get_stylenames_for_device_type, prepare
 
 # ---------------------------------------------------------------------------
 # derive_interface_key: the layout key of an interface
@@ -249,6 +258,59 @@ class TestPrepare(TestCase):
         )
 
         assert prepare(member, self.user) == (None, None, None, None)
+
+
+# ---------------------------------------------------------------------------
+# get_stylenames_for_device_type(): the key preview of the Add/Edit form
+# ---------------------------------------------------------------------------
+
+
+class TestStylenamesForDeviceType(TestCase):
+    def test_preview_matches_the_keys_of_a_new_device(self):
+        manufacturer = Manufacturer.objects.create(name="Mfr", slug="mfr")
+        device_type = DeviceType.objects.create(
+            manufacturer=manufacturer, model="Switch", slug="switch"
+        )
+        # NetBox replaces {vc_position:1} when it creates the device (since 4.6).
+        for name in ("GigabitEthernet{vc_position:1}/0/1", "GigabitEthernet0/0"):
+            InterfaceTemplate.objects.create(
+                device_type=device_type, name=name, type="1000base-t"
+            )
+        for model, port_type in (
+            (ConsolePortTemplate, "rj-45"),
+            (ConsoleServerPortTemplate, "rj-45"),
+            (FrontPortTemplate, "8p8c"),
+            (RearPortTemplate, "8p8c"),
+        ):
+            model.objects.create(
+                device_type=device_type,
+                name=f"{model._meta.model_name} {{vc_position:1}}",
+                type=port_type,
+            )
+        device = Device.objects.create(
+            name="test-switch",
+            device_type=device_type,
+            site=Site.objects.create(name="Site", slug="site"),
+            role=DeviceRole.objects.create(name="Role", slug="role"),
+        )
+
+        preview = {
+            (item["name"], item["stylename"])
+            for item in get_stylenames_for_device_type(device_type.pk)
+        }
+
+        assert len(preview) == 6
+        assert preview == {
+            (component.name, layout_key(component))
+            for components in (
+                device.interfaces,
+                device.consoleports,
+                device.consoleserverports,
+                device.frontports,
+                device.rearports,
+            )
+            for component in components.all()
+        }
 
 
 # ---------------------------------------------------------------------------
