@@ -56,6 +56,45 @@ The **Cable Colors** checkbox on the device view page toggles cable colour mode.
 
 ---
 
+## Optional hardware artwork (web SVG)
+
+Add a `dv-art-*` entry to an element's `css_classes` to opt in to built-in
+hardware artwork. For example:
+
+```yaml
+version: 1
+canvas: {columns: 12, rows: 4, cell_size: 16}
+views:
+  front:
+    elements:
+      - kind: blank
+        key: cooling
+        at: {row: 1, col: 1}
+        span: {rows: 3, cols: 4}
+        css_classes: [dv-art-fan]
+      - kind: interface
+        key: eth-0
+        at: {row: 1, col: 6}
+        span: {rows: 3, cols: 4}
+        css_classes: [dv-art-rj45]
+```
+
+Available decorative shapes include `panel`, `handle`, `vent`, `vent-strip`,
+`fan`, `tray`, `led`, `screw`, `slot`, `lcd`, `text`, `power`,
+`audio`, `dc`, `usb-c`, `usb2`, `usb3`, `dp`, `hdmi`, `lock`,
+`rj45`, `sfp`, `usb-micro`, `usb-b`, `serial`, `vga`, `ps2`,
+`c13` and `c14`. Use the prefix `dv-art-` for each one.
+RJ45, SFP, USB, serial, VGA and IEC socket artwork can also decorate an
+interactive port. The original port key, clickable area, port state colour
+and popover are unchanged. Blank and label artwork has no hotspot and
+does not represent live monitoring data. Use existing NetBox components
+for every real interactive port.
+
+Artwork consists of fixed SVG primitives; it does not accept arbitrary SVG
+markup from YAML. Unknown classes fall back to standard rendering. Existing
+layouts, the CSS Grid renderer and the rendered-layout API are unchanged;
+the artwork is a web-SVG feature.
+
 ## SVG output structure
 
 ```xml

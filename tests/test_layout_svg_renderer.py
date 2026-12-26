@@ -20,6 +20,8 @@ from netbox_device_view.layout.model import (
 )
 from netbox_device_view.layout.parser import parse
 from netbox_device_view.layout.renderers.svg import (
+    COLOUR_LABEL_TEXT,
+    COLOUR_STANDALONE_TEXT,
     DEFAULT_CELL,
     GAP,
     PADDING,
@@ -871,3 +873,129 @@ def test_css_classes_of_a_lenient_local_layout_are_escaped():
     svg = render(layout)
     assert 'onmouseover="alert(1)' not in svg
     assert "x&quot; onmouseover=&quot;alert(1)" in svg
+
+
+def test_opt_in_hardware_shapes_preserve_port_hotspot_and_escape_label():
+    import xml.etree.ElementTree as ET
+
+    y = """
+version: 1
+canvas: {columns: 12, rows: 4, cell_size: 16}
+views:
+  front:
+    elements:
+      - {kind: blank, key: fan, at: {row: 1, col: 1}, span: {rows: 3, cols: 4}, css_classes: [dv-art-fan]}
+      - {kind: interface, key: lan-1, label: "<LAN>", at: {row: 1, col: 6}, span: {rows: 3, cols: 4}, css_classes: [dv-art-rj45]}
+      - {kind: label, key: unknown, label: "fallback", at: {row: 4, col: 1}, span: {rows: 1, cols: 4}, css_classes: [dv-art-unknown]}
+"""
+    markup = render(parse(y))
+    tree = ET.fromstring(markup)
+    assert "dv-art-rj45" in markup
+    assert "&lt;LAN&gt;" in markup
+    assert "fallback" in markup
+    labels = [
+        e
+        for e in tree.iter("{http://www.w3.org/2000/svg}text")
+        if e.get("class") == "dv-port-label"
+    ]
+    assert len(labels) == 1
+    assert labels[0].text == "<LAN>"
+    assert labels[0].get("fill") == COLOUR_LABEL_TEXT
+    assert [
+        e.attrib["data-stylename"] for e in tree.iter() if "data-stylename" in e.attrib
+    ] == ["lan-1"]
+
+
+def test_hardware_shape_keeps_partial_connection_dot_on_top():
+    from netbox_device_view.layout.renderers.svg import PortCell
+
+    layout = parse("""
+version: 1
+canvas: {columns: 4, rows: 4, cell_size: 16}
+views:
+  front:
+    elements:
+      - {kind: interface, key: lan-1, at: {row: 1, col: 1}, span: {rows: 3, cols: 4}, css_classes: [dv-art-rj45]}
+""")
+    markup = render(layout, cells={"front": {"lan-1": PortCell(dot=True)}})
+    assert "dv-partial-dot" in markup
+    assert markup.index("dv-partial-dot") > markup.index('pointer-events="none"')
+
+
+@pytest.mark.parametrize(
+    "shape,expected_fill",
+    [
+        (shape, COLOUR_STANDALONE_TEXT)
+        for shape in (
+            "text",
+            "led",
+            "screw",
+            "slot",
+            "power",
+            "audio",
+            "dc",
+            "usb-c",
+            "dp",
+            "hdmi",
+            "lock",
+            "ps2",
+            "vent-strip",
+            "rj45",
+            "sfp",
+            "usb-micro",
+            "usb-b",
+            "usb2",
+            "usb3",
+            "serial",
+            "vga",
+            "c13",
+            "c14",
+        )
+    ]
+    + [
+        (shape, "#f1f3f5")
+        for shape in ("vent", "fan", "tray", "handle", "panel", "lcd")
+    ],
+)
+def test_decorative_hardware_caption_matches_its_background(shape, expected_fill):
+    import xml.etree.ElementTree as ET
+
+    layout = parse(f"""
+version: 1
+canvas: {{columns: 4, rows: 4, cell_size: 16}}
+views:
+  front:
+    elements:
+      - {{kind: label, key: decoration, label: "<Caption>", at: {{row: 1, col: 1}}, span: {{rows: 3, cols: 4}}, css_classes: [dv-art-{shape}]}}
+""")
+    tree = ET.fromstring(render(layout))
+    labels = list(tree.iter("{http://www.w3.org/2000/svg}text"))
+    assert len(labels) == 1
+    assert labels[0].text == "<Caption>"
+    assert labels[0].get("fill") == expected_fill
+    assert labels[0].get("class") != "dv-port-label"
+
+
+@pytest.mark.parametrize("cols,rows,nested", [(3, 2, False), (5, 3, True)])
+def test_hardware_port_caption_class_at_both_sizes(cols, rows, nested):
+    import xml.etree.ElementTree as ET
+
+    layout = parse(f"""
+version: 1
+canvas: {{columns: 5, rows: 3, cell_size: 12}}
+views:
+  front:
+    elements:
+      - {{kind: interface, key: lan-1, label: "LAN", at: {{row: 1, col: 1}}, span: {{rows: {rows}, cols: {cols}}}, css_classes: [dv-art-rj45]}}
+""")
+    root = ET.fromstring(render(layout))
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    group = root.find(".//s:g[@data-stylename='lan-1']", ns)
+    assert group is not None
+    labels = group.findall(".//s:text[@class='dv-port-label']", ns)
+    assert len(labels) == 1
+    assert labels[0].text == "LAN"
+    assert labels[0].get("fill") == COLOUR_LABEL_TEXT
+    assert (
+        group.find("s:svg/s:text[@class='dv-port-label']", ns) is not None
+    ) == nested
