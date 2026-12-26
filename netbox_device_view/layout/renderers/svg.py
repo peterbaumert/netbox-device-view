@@ -390,7 +390,16 @@ def _render_element(
 
     art = next((c[7:] for c in el.css_classes if c.startswith("dv-art-")), None)
     if art and el.kind in (ElementKind.LABEL, ElementKind.BLANK):
-        decorated = render_shape(art, x, y, w, h, el.label or "", pad)
+        decorated = render_shape(
+            art,
+            x,
+            y,
+            w,
+            h,
+            el.label or "",
+            pad,
+            canvas_label_colour=COLOUR_STANDALONE_TEXT,
+        )
         if decorated:
             return decorated
 
@@ -487,7 +496,14 @@ def _render_port_element(
         else:
             lines.extend(
                 render_shape(
-                    art, x + 2, y + 2, max(1, w - 4), max(1, h - 4), label, pad + "  "
+                    art,
+                    x + 2,
+                    y + 2,
+                    max(1, w - 4),
+                    max(1, h - 4),
+                    label,
+                    pad + "  ",
+                    port_label_colour=COLOUR_LABEL_TEXT,
                 )
             )
     elif w >= 10 and h >= 8:
