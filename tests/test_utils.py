@@ -81,9 +81,18 @@ class TestInterfaceKey:
             "enx001122aabbcc",
             "wlp2s0",
             "enp3s0.100",
+            "enp2p1s0",
+            "enp2p2s0",
+            "enp3s0v1",
+            "enp4s0v1",
+            "enp3s0v2",
+            "ibp3s0",
+            "ibp4s0",
+            "enp2p1s0f1v2.100",
         ]
         assert [self._run(name) for name in names] == names
         assert self._run("ENP3S0") == "enp3s0"
+        assert self._run("enP2p1s0") == "enp2p1s0"
 
     # --- purely numeric name -------------------------------------------------
 
