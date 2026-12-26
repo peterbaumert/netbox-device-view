@@ -53,6 +53,10 @@ def get_stylenames_for_device_type(device_type_id):
     templates of the given DeviceType.  Mirrors the stylename logic used at
     render-time so the Add/Edit form can preview CSS grid-area names before a
     DeviceView is saved.
+
+    A template name can hold a placeholder such as ``{vc_position:1}``. NetBox
+    fills it in when it creates a device, so the name is resolved here too, as for
+    a device outside a virtual chassis.
     """
     results = []
 
@@ -61,10 +65,11 @@ def get_stylenames_for_device_type(device_type_id):
     ).order_by("name"):
         if tmpl.type in ("virtual", "lag"):
             continue
+        name = tmpl.resolve_name(None)
         results.append(
             {
-                "name": tmpl.name,
-                "stylename": derive_interface_key(tmpl.name),
+                "name": name,
+                "stylename": derive_interface_key(name),
                 "kind": "Interface",
                 "type": tmpl.get_type_display(),
             }
@@ -73,10 +78,11 @@ def get_stylenames_for_device_type(device_type_id):
     for tmpl in ConsolePortTemplate.objects.filter(
         device_type_id=device_type_id
     ).order_by("name"):
+        name = tmpl.resolve_name(None)
         results.append(
             {
-                "name": tmpl.name,
-                "stylename": derive_port_key(tmpl.name),
+                "name": name,
+                "stylename": derive_port_key(name),
                 "kind": "Console Port",
                 "type": tmpl.get_type_display(),
             }
@@ -85,10 +91,11 @@ def get_stylenames_for_device_type(device_type_id):
     for tmpl in ConsoleServerPortTemplate.objects.filter(
         device_type_id=device_type_id
     ).order_by("name"):
+        name = tmpl.resolve_name(None)
         results.append(
             {
-                "name": tmpl.name,
-                "stylename": derive_port_key(tmpl.name),
+                "name": name,
+                "stylename": derive_port_key(name),
                 "kind": "Console Server Port",
                 "type": tmpl.get_type_display(),
             }
@@ -97,10 +104,11 @@ def get_stylenames_for_device_type(device_type_id):
     for tmpl in FrontPortTemplate.objects.filter(
         device_type_id=device_type_id
     ).order_by("name"):
+        name = tmpl.resolve_name(None)
         results.append(
             {
-                "name": tmpl.name,
-                "stylename": derive_port_key(tmpl.name),
+                "name": name,
+                "stylename": derive_port_key(name),
                 "kind": "Front Port",
                 "type": tmpl.get_type_display(),
             }
@@ -109,10 +117,11 @@ def get_stylenames_for_device_type(device_type_id):
     for tmpl in RearPortTemplate.objects.filter(device_type_id=device_type_id).order_by(
         "name"
     ):
+        name = tmpl.resolve_name(None)
         results.append(
             {
-                "name": tmpl.name,
-                "stylename": derive_port_key(tmpl.name),
+                "name": name,
+                "stylename": derive_port_key(name),
                 "kind": "Rear Port",
                 "type": tmpl.get_type_display(),
             }
