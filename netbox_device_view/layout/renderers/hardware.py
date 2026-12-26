@@ -79,11 +79,35 @@ SHAPES = {
 }
 
 
-def render_shape(name, x, y, w, h, label="", pad="  "):
+# These shapes have a dark surface behind their caption. Other captions are
+# on the device canvas, rather than on the small socket or indicator itself.
+_DARK_CAPTION_SHAPES = {"vent", "fan", "tray", "handle", "panel", "lcd"}
+
+
+def render_shape(
+    name,
+    x,
+    y,
+    w,
+    h,
+    label="",
+    pad="  ",
+    *,
+    canvas_label_colour="#333",
+    port_label_colour=None,
+):
     """Opt-in decoration; no hotspot or model object is invented."""
+    if port_label_colour is not None:
+        caption_colour = port_label_colour
+        caption_class = ' class="dv-port-label"'
+    else:
+        caption_colour = (
+            "#f1f3f5" if name in _DARK_CAPTION_SHAPES else canvas_label_colour
+        )
+        caption_class = ""
     if name == "text":
         return [
-            f'{pad}<text x="{x+w/2}" y="{y+h/2}" text-anchor="middle" dominant-baseline="central" font-size="{min(12,max(6,h*.70))}" fill="#f1f3f5" pointer-events="none">{html.escape(str(label))}</text>'
+            f'{pad}<text{caption_class} x="{x+w/2}" y="{y+h/2}" text-anchor="middle" dominant-baseline="central" font-size="{min(12,max(6,h*.70))}" fill="{caption_colour}" pointer-events="none">{html.escape(str(label))}</text>'
         ]
     body = SHAPES.get(name)
     if body is None:
@@ -91,7 +115,10 @@ def render_shape(name, x, y, w, h, label="", pad="  "):
     # Native nested SVG scales its fixed primitives to the element bounds.
     caption = ""
     if label and name != "tray":
-        caption = f'<text x="50" y="55" text-anchor="middle" font-size="10" fill="#f1f3f5">{html.escape(str(label))}</text>'
+        # Make room for a dark canvas caption below the ventilation bars.
+        if name == "vent-strip":
+            body = f'<g transform="scale(1 .8)">{body}</g>'
+        caption = f'<text{caption_class} x="50" y="55" text-anchor="middle" font-size="10" fill="{caption_colour}">{html.escape(str(label))}</text>'
     aspect = (
         "none"
         if name in ("vent", "vent-strip", "tray", "panel", "handle")
@@ -103,6 +130,6 @@ def render_shape(name, x, y, w, h, label="", pad="  "):
     ]
     if name == "tray" and label:
         output.append(
-            f'{pad}<text x="{x+w/2}" y="{y+h/2}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#f1f3f5" pointer-events="none">{html.escape(str(label))}</text>'
+            f'{pad}<text{caption_class} x="{x+w/2}" y="{y+h/2}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="{caption_colour}" pointer-events="none">{html.escape(str(label))}</text>'
         )
     return output
