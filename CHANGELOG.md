@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.7.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.6.0...v0.7.0) (2026-12-26)
+
+
+### Features
+
+* add opt-in SVG hardware artwork for device layouts ([#82](https://github.com/peterbaumert/netbox-device-view/issues/82)) ([c75dd14](https://github.com/peterbaumert/netbox-device-view/commit/c75dd146f1e5699cb9430de4b2c07d584a311376))
+
+
+### Bug Fixes
+
+* preserve predictable Linux interface names as layout keys ([#81](https://github.com/peterbaumert/netbox-device-view/issues/81)) ([63ff325](https://github.com/peterbaumert/netbox-device-view/commit/63ff325e339b0171526a30e6a89b457012b04978))
+* resolve name placeholders in the layout key preview ([#85](https://github.com/peterbaumert/netbox-device-view/issues/85)) ([dd9b199](https://github.com/peterbaumert/netbox-device-view/commit/dd9b199545487f9c5158eb3fc88512a9a29c533d))
+
+
+### Documentation
+
+* correct port keys in the Cisco examples ([#84](https://github.com/peterbaumert/netbox-device-view/issues/84)) ([e192445](https://github.com/peterbaumert/netbox-device-view/commit/e192445e64ee59656bc201da6a2c39f575803fa7))
+
+### Upgrade notes
+
+* **Linux interface names:** the layout key of a predictable Linux interface name (`en*`, `wl*`, `ww*`, `ib*`) is now the full name in lower case, so `enp3s0` and `enp4s0` no longer share one key. If a layout uses an old shortened key, that port stays empty until you change the key in the YAML or CSS layout, for example `eno-1` to `eno1`, `ens-4` to `ens4` and `enp-0` to `enp3s0`. Other names, such as `eth0` or `GigabitEthernet1/0/1`, keep their keys.
+* **Cisco examples:** if you copied the `C9500-40X`, `C9500-24Y4C` or `C8300-2N2S-4T2X` example and its uplink or console ports are empty, copy it again or correct the keys. Existing layouts are not changed.
+
 ## [0.6.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
