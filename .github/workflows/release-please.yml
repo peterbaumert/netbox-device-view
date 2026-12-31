@@ -66,6 +66,17 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: add ${VERSION} to COMPATIBILITY.md"
           git push
 
+      - name: Thank contributors in the release notes
+        if: ${{ steps.release.outputs.pr }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ fromJson(steps.release.outputs.pr).number }}
+        run: |
+          python3 .github/scripts/release_thanks.py "$PR_NUMBER"
+          git add CHANGELOG.md
+          git diff --cached --quiet || git commit -m "docs: thank the contributors of ${VERSION}"
+          git push
+
       - name: Check out repo for PyPI publish
         if: ${{ steps.release.outputs.release_created }}
         uses: actions/checkout@v7
