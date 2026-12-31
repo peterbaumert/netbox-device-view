@@ -559,6 +559,34 @@ variants:
         assert svg.count('class="dv-port-rect"') == (2 if variant_name is None else 3)
 
 
+class TestVariantsOfBothFaces:
+    LAYOUT = """
+version: 1
+canvas: {columns: 3, rows: 1}
+views:
+  front: {elements: [{key: gi1}]}
+  rear: {elements: [{key: mgmt0}]}
+variants:
+  NM-FRONT: {view: front, elements: [{key: te1, at: {col: 2}}]}
+  NM-REAR: {view: rear, elements: [{key: te2, at: {col: 2}}]}
+"""
+
+    @pytest.mark.parametrize(
+        ("models", "front", "rear"),
+        [
+            ((), {"gi1"}, {"mgmt0"}),
+            (("NM-FRONT",), {"gi1", "te1"}, {"mgmt0"}),
+            (("NM-REAR", "PSU"), {"gi1"}, {"mgmt0", "te2"}),
+            (("NM-FRONT", "NM-REAR"), {"gi1", "te1"}, {"mgmt0", "te2"}),
+        ],
+    )
+    def test_each_face_renders_its_own_variant(self, models, front, rear):
+        svg = render(parse(self.LAYOUT), module_models=models)
+        front_svg, rear_svg = svg.split("</svg>")[:2]
+        for markup, keys in ((front_svg, front), (rear_svg, rear)):
+            assert set(re.findall(r'data-stylename="([^"]+)"', markup)) == keys
+
+
 # ---------------------------------------------------------------------------
 # render_view_svg helper
 # ---------------------------------------------------------------------------

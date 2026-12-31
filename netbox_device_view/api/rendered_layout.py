@@ -29,7 +29,6 @@ from ..layout import parse as parse_layout
 from ..layout.parser import LayoutParseError
 from ..layout.renderers.svg import drawn_face, face_views, render_api_view, svg_dims
 from ..models import DeviceView
-from ..utils import _detect_variant
 
 logger = logging.getLogger(__name__)
 
@@ -140,8 +139,10 @@ def compose_rendered_layout(device: Device, user) -> dict:
         for member in members:
             device_view = member_views[member.pk]
             normalized = parse_layout(device_view.yaml_layout)
-            member_modules = list(member.modules.restrict(user, "view"))
-            variant = _detect_variant(member_modules, device_view)
+            module_models = {
+                module.module_type.model
+                for module in member.modules.restrict(user, "view")
+            }
             states = device_components(member, user)
 
             member_prefix = f"member-{member.pk}-" if len(members) > 1 else ""
@@ -158,7 +159,7 @@ def compose_rendered_layout(device: Device, user) -> dict:
                         for key, binding in bindings.items()
                         if binding.state
                     },
-                    variant_name=variant,
+                    variant_name=view.installed_variant(module_models),
                 )
                 hotspots, ambiguous = [], []
                 for cell in geometry:

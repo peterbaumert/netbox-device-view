@@ -7,6 +7,9 @@ from dcim.models import (
     DeviceType,
     Interface,
     Manufacturer,
+    Module,
+    ModuleBay,
+    ModuleType,
     RearPort,
     Site,
     VirtualChassis,
@@ -18,6 +21,8 @@ from django.urls import reverse
 from users.models import User
 
 from netbox_device_view.models import DeviceView, RenderMode
+
+from .browser import browser_page
 
 INTERFACES_URL = "plugins:netbox_device_view:devicetype_interfaces"
 GRID = '.deviceview.area{grid-template-areas:"gi1 port-1";}'
@@ -48,6 +53,24 @@ class DeviceTypeInterfacesViewTests(TestCase):
 
 
 LAYOUT = "version: 1\nviews:\n  front:\n    elements: [{key: gi1}, {key: port-1}]\n"
+
+
+FACES_LAYOUT = """
+version: 1
+canvas: {columns: 3, rows: 1}
+views:
+  front:
+    elements: [{kind: interface, key: gi-1, at: {row: 1, col: 1}}]
+  rear:
+    elements: [{kind: interface, key: mgmt-0, at: {row: 1, col: 1}}]
+variants:
+  NM-FRONT:
+    view: front
+    elements: [{kind: interface, key: te-1, at: {row: 1, col: 2}}]
+  NM-REAR:
+    view: rear
+    elements: [{kind: interface, key: te-2, at: {row: 1, col: 2}}]
+"""
 
 
 class DeviceViewTabTests(TestCase):
@@ -150,6 +173,50 @@ class DeviceViewTabTests(TestCase):
         )
         response = self._tab(RenderMode.SVG)
         self.assertContains(response, 'id="dv-svg-wrapper-sw1"', count=1)
+
+    def test_svg_mode_shows_the_modules_of_the_front_and_the_rear(self):
+        DeviceView.objects.filter(pk=self.device_view.pk).update(
+            yaml_layout=FACES_LAYOUT
+        )
+        for name in ("Gi1", "mgmt0"):
+            Interface.objects.create(device=self.device, name=name, type="1000base-t")
+        for model, interface in (("NM-FRONT", "te1"), ("NM-REAR", "te2")):
+            module = Module.objects.create(
+                device=self.device,
+                module_bay=ModuleBay.objects.create(device=self.device, name=model),
+                module_type=ModuleType.objects.create(
+                    manufacturer=self.device_type.manufacturer, model=model
+                ),
+            )
+            Interface.objects.create(
+                device=self.device, module=module, name=interface, type="10gbase-x-sfpp"
+            )
+        with browser_page(self._tab(RenderMode.SVG).content.decode()) as page:
+            for face, keys in (
+                ("front", ["gi-1", "te-1"]),
+                ("rear", ["mgmt-0", "te-2"]),
+            ):
+                ports = page.locator(f"svg.dv-face-{face} [data-stylename]")
+                self.assertEqual(
+                    ports.evaluate_all("els => els.map(e => e.dataset.stylename)"), keys
+                )
+                for port in ports.all():
+                    self.assertTrue(port.is_visible())
+                    self.assertTrue(port.get_attribute("data-href"))
+
+        response = self.client.get(
+            reverse(
+                "plugins-api:netbox_device_view-api:device_rendered_layout",
+                kwargs={"pk": self.device.pk},
+            )
+        )
+        self.assertEqual(
+            {
+                panel["key"]: [spot["name"] for spot in panel["hotspots"]]
+                for panel in response.json()["panels"]
+            },
+            {"front": ["Gi1", "te1"], "rear": ["mgmt0", "te2"]},
+        )
 
     def test_svg_mode_without_ports_renders_no_panel(self):
         response = self._tab(RenderMode.SVG)

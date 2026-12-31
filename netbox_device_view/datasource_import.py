@@ -241,6 +241,8 @@ class _PreparedContent:
     format: Format
     yaml_layout: str
     grid_template_area: str
+    # The CSS renderer would drop the variants of this layout.
+    requires_svg: bool
 
 
 @dataclass(frozen=True)
@@ -632,9 +634,12 @@ def _prepare_content(source_file: _SourceFile) -> _PreparedContent:
         css = normalize_grid_template_area(CSS_NEWLINES.sub("\n", text))
         # An empty yaml_layout keeps the YAML renderer from overriding this CSS.
         yaml_layout = ""
+        requires_svg = False
     else:
         try:
-            yaml_layout, css = text, render_css(parse_yaml(text, strict=True))
+            layout = parse_yaml(text, strict=True)
+            yaml_layout, css = text, render_css(layout)
+            requires_svg = layout.requires_svg
         except LayoutParseError as exc:
             raise ValidationError(f"Invalid YAML layout: {exc}") from exc
     try:
@@ -651,7 +656,10 @@ def _prepare_content(source_file: _SourceFile) -> _PreparedContent:
         exclude=other_fields
     )
     return _PreparedContent(
-        format=source_file.format, yaml_layout=yaml_layout, grid_template_area=css
+        format=source_file.format,
+        yaml_layout=yaml_layout,
+        grid_template_area=css,
+        requires_svg=requires_svg,
     )
 
 
@@ -666,9 +674,11 @@ def _decide(
             device_view.render_mode, device_view
         )
     render_mode = RenderMode.CSS.value
-    # A YAML layout supports every render mode, so a replacement keeps it.
+    # A replacement keeps the render mode, unless only SVG can show the layout.
     if content.format == Format.YAML and device_view is not None:
         render_mode = device_view.render_mode
+    if content.requires_svg:
+        render_mode = RenderMode.SVG.value
     fields = {
         "yaml_layout": content.yaml_layout,
         "grid_template_area": content.grid_template_area,

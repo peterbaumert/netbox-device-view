@@ -12,6 +12,7 @@ can be used in tests and tooling without a running NetBox instance.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -112,6 +113,10 @@ class LayoutView:
     # variant_name → list[PlacedElement] overrides/additions
     variants: dict[str, list[PlacedElement]] = field(default_factory=dict)
 
+    def installed_variant(self, module_models: Collection[str]) -> str | None:
+        """Return the first variant of this view whose module model is in ``module_models``."""
+        return next((name for name in self.variants if name in module_models), None)
+
     def elements_for_variant(
         self, variant_name: str | None = None
     ) -> list[PlacedElement]:
@@ -165,3 +170,10 @@ class NormalizedLayout:
     def has_separate_faces(self) -> bool:
         """True when the device exposes distinct front and rear views."""
         return "front" in self.views and "rear" in self.views
+
+    @property
+    def requires_svg(self) -> bool:
+        """True when the CSS renderer drops the variants: it writes them for one face only."""
+        return self.has_separate_faces() and any(
+            view.variants for view in self.views.values()
+        )
