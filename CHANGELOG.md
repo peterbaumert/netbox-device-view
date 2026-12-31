@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.7.0...v0.8.0) (2026-12-31)
+
+
+### Features
+
+* make SVG the default render mode and deprecate CSS mode ([#87](https://github.com/peterbaumert/netbox-device-view/issues/87)) ([3bc8a2e](https://github.com/peterbaumert/netbox-device-view/commit/3bc8a2e3863af80b828be1a0be4f5ab6ef109366))
+* show module variants in layouts with a front and a rear view ([#86](https://github.com/peterbaumert/netbox-device-view/issues/86)) ([3faa8cc](https://github.com/peterbaumert/netbox-device-view/commit/3faa8cce661597ebe3457a30d5fc02d06250aa24))
+
+
+### Documentation
+
+* refresh the README with SVG screenshots ([#90](https://github.com/peterbaumert/netbox-device-view/issues/90)) ([8978b28](https://github.com/peterbaumert/netbox-device-view/commit/8978b28a5cce8779bfd85dab210763cb90acf480))
+
+### Upgrade notes
+
+* **SVG is the default:** new device views use SVG mode. Existing device views keep their render mode. A REST API request that creates a device view without `render_mode` now gets `svg` instead of `css`; send `"render_mode": "css"` to keep the old behaviour.
+* **CSS is deprecated:** CSS mode and CSS layouts still work, but a future major version will remove them. See [Move to SVG](https://peterbaumert.github.io/netbox-device-view/svg-renderer/#move-to-svg). SVG mode draws only the ports that are in the layout.
+* **Virtual chassis:** if a member has no YAML layout, all members are now shown in CSS mode. Before, SVG mode showed an empty panel for that member.
+
 ## [0.7.0](https://github.com/peterbaumert/netbox-device-view/compare/v0.6.0...v0.7.0) (2026-12-26)
 
 
