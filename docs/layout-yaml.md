@@ -305,7 +305,7 @@ cd /opt/netbox/netbox
 python manage.py css_to_yaml
 ```
 
-This converts every DeviceView that has a CSS layout but no YAML layout, writes the result into the **YAML Layout** field, and leaves the original CSS untouched. After running it, set **Render Mode → SVG** on the DeviceViews you want to upgrade.
+This converts every DeviceView that has a CSS layout but no YAML layout, writes the result into the **YAML Layout** field, and leaves the original CSS untouched. After running it, set **Render Mode → SVG** on the DeviceViews that still use CSS mode, and look at one device of each.
 
 ---
 

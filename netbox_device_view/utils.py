@@ -332,7 +332,7 @@ def prepare_svg(obj, user, cable_colors=False):
     ``svg_views`` maps each panel key (the device name, or the
     ``vc_position`` of a virtual chassis member) to its SVG markup. A member
     without components has no panel. Returns (None, None, None) when a
-    member has no DeviceView.
+    member has no DeviceView or no YAML layout.
     """
     svg_views = {}
     modules = {}
@@ -341,6 +341,8 @@ def prepare_svg(obj, user, cable_colors=False):
         for member in panel_members(obj, user):
             key = obj.name if obj.virtual_chassis is None else member.vc_position
             device_view = viewable_device_view(member.device_type, user)
+            if not device_view.has_yaml_layout:
+                return None, None, None
             member_modules = list(member.modules.restrict(user, "view"))
             modules[key] = member_modules
             states = device_components(member, user)
@@ -393,7 +395,7 @@ def device_view_context(obj, user, cable_colors=False):
     try:
         if use_svg:
             svg_views, modules, device_view = prepare_svg(obj, user, cable_colors)
-            # prepare_svg() gives None when a virtual chassis member has no device view.
+            # prepare_svg() gives None when a virtual chassis member has no YAML layout.
             use_svg = svg_views is not None
             context["svg_panels"] = list((svg_views or {}).items())
         if not use_svg:

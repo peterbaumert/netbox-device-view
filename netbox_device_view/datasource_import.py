@@ -673,12 +673,12 @@ def _decide(
         DeviceView._meta.get_field("render_mode").clean(
             device_view.render_mode, device_view
         )
-    render_mode = RenderMode.CSS.value
-    # A replacement keeps the render mode, unless only SVG can show the layout.
-    if content.format == Format.YAML and device_view is not None:
-        render_mode = device_view.render_mode
-    if content.requires_svg:
+    if content.format == Format.CSS:
+        render_mode = RenderMode.CSS.value
+    elif device_view is None or content.requires_svg:
         render_mode = RenderMode.SVG.value
+    else:
+        render_mode = device_view.render_mode
     fields = {
         "yaml_layout": content.yaml_layout,
         "grid_template_area": content.grid_template_area,

@@ -48,7 +48,7 @@ The prefix matches whole path components: `examples/` includes `examples/yaml/Ci
 | File suffix | Format |
 |---|---|
 | `.yaml`, `.yml` | [YAML layout](layout-yaml.md) |
-| `.css` | [CSS layout (legacy)](layout-css.md) |
+| `.css` | [CSS layout (deprecated)](layout-css.md) |
 
 The catalog shows only these files.
 
@@ -151,7 +151,7 @@ If a file has the same layout as the device view, the result is **Unchanged**. T
     - the cells of a key do not make one rectangle in a view, or in a variant together with its view. Overlapping elements are the usual cause;
     - a variant names a view that is not in `views`.
 
-    A YAML layout with variants and both a front and a rear view gets the **SVG** render mode, also when it replaces a device view in CSS mode, because the CSS renderer does not show these variants.
+    A new device view from a YAML layout gets the **SVG** render mode, and one from a CSS layout gets **CSS**. A YAML layout that replaces a device view keeps its render mode. The exception is a layout with variants and both a front and a rear view: it always gets **SVG**, because the CSS renderer does not show these variants.
 
     CSS layouts can contain only the grid rules that the plugin renders:
     - selectors: one compound class selector with `.deviceview.area`, and optionally one module class and `.dFront` or `.dRear`;

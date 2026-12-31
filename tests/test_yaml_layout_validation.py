@@ -109,6 +109,7 @@ class SaveValidationTests(TestCase):
             device_type=self.device_type,
             grid_template_area=GRID,
             yaml_layout=INVALID_YAML,
+            render_mode=RenderMode.CSS,
         )
         api = APIClient()
         api.force_authenticate(self.user)

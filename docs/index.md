@@ -8,8 +8,8 @@ Renders a visual front/rear panel of a device's physical ports and interfaces di
 
 ## Features
 
-- **CSS Grid renderer** — works for any DeviceView, no extra setup
-- **SVG renderer** — pixel-perfect scalable panels from a YAML layout
+- **SVG renderer** (default): scalable panels from a YAML layout
+- **CSS Grid renderer** (deprecated): shows YAML and CSS layouts
 - **Port status colours** — green / yellow / grey / red based on connection state
 - **Cable colour mode** — fills each port with the attached cable's colour
 - **Module variants** — swap port layouts when a module is installed

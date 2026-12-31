@@ -279,7 +279,7 @@ class ImportWorkflowTests(DataSourceImportTestBase):
         device_view = DeviceView.objects.get(device_type=self.device_type)
         self.assertContains(result, device_view.get_absolute_url())
         self.assertEqual(device_view.yaml_layout, EXAMPLE_YAML.read_text())
-        self.assertEqual(device_view.render_mode, RenderMode.CSS)
+        self.assertEqual(device_view.render_mode, RenderMode.SVG)
         self.assertIn("grid-template-areas", device_view.grid_template_area)
         self.assertTrue(
             ObjectChange.objects.filter(
@@ -291,10 +291,7 @@ class ImportWorkflowTests(DataSourceImportTestBase):
             reverse("dcim:device_deviceview", kwargs={"pk": self.device.pk})
         )
         self.assertEqual(tab.status_code, 200)
-        first_row = re.search(
-            r'grid-template-areas:\s*"([^"]+)"', device_view.grid_template_area
-        )
-        self.assertContains(tab, first_row.group(1))
+        self.assertTrue(tab.context["use_svg"])
 
 
 class SourceSelectionTests(DataSourceImportTestBase):
@@ -1244,7 +1241,7 @@ class ReviewTests(DataSourceImportTestBase):
                     "sha256": hashlib.sha256(EXAMPLE_YAML.read_bytes()).hexdigest(),
                     "device_type_id": self.device_type.pk,
                     "action": "create",
-                    "render_mode": "css",
+                    "render_mode": "svg",
                 }
             ],
         )
@@ -1610,6 +1607,7 @@ class BulkImportTests(DataSourceImportTestBase):
         css_record = DeviceView.objects.create(
             device_type=self.device_type,
             grid_template_area=normalize_grid_template_area(EXAMPLE_CSS.read_text()),
+            render_mode=RenderMode.CSS,
         )
         datafiles = [self.datafile(path) for path in self.BULK_PATHS]
         skipped = self.review_page(datafiles)
@@ -1635,7 +1633,7 @@ class BulkImportTests(DataSourceImportTestBase):
                     f"{RenderMode.SVG.label} → {RenderMode.CSS.label}",
                 ),
                 (datasource_import.Action.REPLACE, RenderMode.CSS.label),
-                (datasource_import.Action.CREATE, RenderMode.CSS.label),
+                (datasource_import.Action.CREATE, RenderMode.SVG.label),
             ],
         )
         result = self.client.post(reverse(APPLY_URL), submitted(review, APPLY_URL))
@@ -2385,8 +2383,8 @@ class DriftTests(ReplacementTestBase):
         self.assertEqual(device_view.yaml_layout, self.OLD_YAML)
 
     def test_delete_after_review_is_drift(self):
-        # CSS rendering keeps the render-mode check equal, so the baseline check decides.
-        self.existing(render_mode=RenderMode.CSS)
+        # SVG rendering keeps the render-mode check equal, so the baseline check decides.
+        self.existing(render_mode=RenderMode.SVG)
         review = self.replace()
         DeviceView.objects.all().delete()
         response = self.apply_page(review)
@@ -2429,7 +2427,7 @@ class DriftTests(ReplacementTestBase):
         token = self.review_token([(self.datafile(), self.device_type)])
         self.assertContains(self.apply(token), "Created: 1")
         ObjectPermission.objects.filter(actions=["add"]).update(
-            constraints={"render_mode": RenderMode.SVG}
+            constraints={"render_mode": RenderMode.CSS}
         )
         response = self.apply(token)
         self.assertContains(

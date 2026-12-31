@@ -11,10 +11,21 @@ If either condition is not met, the plugin silently falls back to CSS rendering.
 
 ## Enabling SVG mode
 
-Set **Render Mode → SVG** on the DeviceView edit page. The field is available at *Plugins → Device Views → [edit]*.
+SVG is the default for new device views. For an existing one, set **Render Mode → SVG** on the DeviceView edit page. The field is available at *Plugins → Device Views → [edit]*.
 
 !!! note
     Virtual Chassis devices render as one SVG panel per member (in rack order), each using that member's own device type's DeviceView — see [Virtual Chassis](virtual-chassis.md). SVG mode requires *every* member's device type to have a YAML-layout DeviceView; if any member is missing one, the whole device falls back to CSS.
+
+---
+
+## Move to SVG
+
+CSS mode and CSS layouts are deprecated and will be removed in a future major version. To move a device view to SVG:
+
+1. If it has only a CSS layout, [convert it to YAML](layout-yaml.md#migrating-from-css-to-yaml).
+2. Set **Render Mode → SVG** and look at one of its devices.
+
+SVG mode draws only the ports that are in the layout. CSS mode also shows ports without a place in the layout, as extra cells. If a port is missing after the change, add its key to the layout.
 
 ---
 

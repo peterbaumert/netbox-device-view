@@ -51,7 +51,7 @@ nav:
   - How It Works: how-it-works.md
   - Layouts:
     - YAML Layout: layout-yaml.md
-    - CSS Layout (legacy): layout-css.md
+    - CSS Layout (deprecated): layout-css.md
   - Import from Data Source: import-from-data-source.md
   - SVG Renderer: svg-renderer.md
   - Rendered Layout API: rendered-layout-api.md

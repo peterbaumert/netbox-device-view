@@ -1,6 +1,6 @@
 # How It Works
 
-For each **Device Type** you create a **DeviceView** object (at *Plugins → Device Views → Add*) with either a [YAML layout](layout-yaml.md) or a legacy [CSS layout](layout-css.md).
+For each **Device Type** you create a **DeviceView** object (at *Plugins → Device Views → Add*) with either a [YAML layout](layout-yaml.md) or a deprecated [CSS layout](layout-css.md).
 
 When you visit a device of that type, the plugin:
 
@@ -65,8 +65,10 @@ A DeviceView has a **Render Mode** field:
 
 | Mode | Description |
 |---|---|
-| `css` (default) | CSS Grid renderer — works with both YAML and legacy CSS layouts |
-| `svg` | SVG renderer — requires a YAML layout; produces a scalable `<svg>` element |
+| `svg` (default) | SVG renderer: draws the YAML layout as a scalable `<svg>` element. A device view without a YAML layout shows its CSS layout |
+| `css` (deprecated) | CSS Grid renderer: works with YAML and CSS layouts |
+
+CSS mode and CSS layouts are deprecated and will be removed in a future major version. Device views that you saved before SVG became the default keep their render mode. See [Move to SVG](svg-renderer.md#move-to-svg).
 
 See [SVG Renderer](svg-renderer.md) for full details on SVG mode.
 
