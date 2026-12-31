@@ -161,6 +161,38 @@ class DeviceViewTabTests(TestCase):
                 self.assertNotContains(response, 'class="dv-svg-wrapper')
                 self.assertNotContains(response, 'class="deviceview area')
 
+    def test_svg_mode_shows_the_css_layout_without_a_yaml_layout(self):
+        DeviceView.objects.filter(pk=self.device_view.pk).update(yaml_layout="")
+        Interface.objects.create(device=self.device, name="Gi1", type="1000base-t")
+        response = self._tab(RenderMode.SVG)
+        self.assertContains(response, 'class="deviceview area dsw1', count=1)
+
+    def test_svg_mode_shows_css_when_a_chassis_member_has_no_yaml_layout(self):
+        chassis = VirtualChassis.objects.create(name="vc")
+        Device.objects.filter(pk=self.device.pk).update(
+            virtual_chassis=chassis, vc_position=1
+        )
+        other_type = DeviceType.objects.create(
+            manufacturer=self.device_type.manufacturer, model="Other", slug="other"
+        )
+        DeviceView.objects.create(device_type=other_type, grid_template_area=GRID)
+        other = Device.objects.create(
+            name="sw2",
+            device_type=other_type,
+            site=self.device.site,
+            role=self.device.role,
+            virtual_chassis=chassis,
+            vc_position=2,
+        )
+        for device in (self.device, other):
+            Interface.objects.create(device=device, name="Gi1", type="1000base-t")
+        response = self._tab(RenderMode.SVG)
+        self.assertNotContains(response, 'class="dv-svg-wrapper')
+        for position in (1, 2):
+            self.assertContains(
+                response, f'class="deviceview area d{position}', count=1
+            )
+
     def test_svg_mode_renders_the_panel_of_the_device(self):
         Interface.objects.create(device=self.device, name="Gi1", type="1000base-t")
         response = self._tab(RenderMode.SVG)

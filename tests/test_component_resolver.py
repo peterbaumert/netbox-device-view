@@ -630,7 +630,7 @@ class VirtualChassisTests(ResolverTestBase):
                     expected,
                 )
 
-    def test_a_member_without_a_yaml_layout_fails_the_api_but_not_the_page(self):
+    def test_a_member_without_a_yaml_layout_fails_the_api_and_selects_css(self):
         css_type = DeviceType.objects.create(
             manufacturer=self.manufacturer, model="CSS", slug="css"
         )
@@ -642,15 +642,10 @@ class VirtualChassisTests(ResolverTestBase):
         self.assertEqual(
             (body["available"], body["reason"]), (False, "svg_layout_required")
         )
-        panels = dict(
-            re.findall(
-                r'id="dv-svg-wrapper-(\d+)"\s+data-device="\d+">(.*?)</div>',
-                self._tab(),
-                re.DOTALL,
-            )
-        )
-        self.assertIn("<svg", panels["1"])
-        self.assertEqual(panels["2"].strip(), "")
+        tab = self._tab()
+        self.assertNotIn('id="dv-svg-wrapper', tab)
+        for position in (1, 2):
+            self.assertIn(f'class="deviceview area d{position}', tab)
 
 
 class HiddenObjectTests(ResolverTestBase):

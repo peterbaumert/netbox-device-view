@@ -1,6 +1,9 @@
-# CSS Layout (legacy)
+# CSS Layout (deprecated)
 
-The CSS layout is the original format for defining a DeviceView. It is still fully supported, but [YAML layouts](layout-yaml.md) are preferred for new DeviceViews.
+The CSS layout is the original format for defining a DeviceView.
+
+!!! warning
+    CSS layouts and the CSS render mode are deprecated and will be removed in a future major version. They still work. Use a [YAML layout](layout-yaml.md) for new device views, and see [Move to SVG](svg-renderer.md#move-to-svg) for existing ones.
 
 ---
 

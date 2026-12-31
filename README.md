@@ -5,7 +5,7 @@
 ![CI](https://github.com/peterbaumert/netbox-device-view/actions/workflows/test.yml/badge.svg)
 ![License](https://img.shields.io/github/license/peterbaumert/netbox-device-view)
 
-Renders a visual front/rear panel of a device's physical ports and interfaces directly on the NetBox device detail page. Supports both a CSS Grid renderer and a scalable SVG renderer driven by a YAML layout.
+Renders a visual front/rear panel of a device's physical ports and interfaces directly on the NetBox device detail page. A YAML layout describes the panel, and the plugin draws it as a scalable SVG. The older CSS layouts and the CSS render mode still work, but they are deprecated.
 
 ![example](https://github.com/peterbaumert/netbox-device-view/blob/main/docs/assets/example_view.png?raw=true)
 

@@ -397,6 +397,8 @@ class Command(BaseCommand):
                     f"No DeviceView found for device type model: {device_type!r}"
                 )
 
+        # An empty CSS layout would replace a YAML layout with an empty one.
+        qs = qs.exclude(grid_template_area__regex=r"^\s*$")
         if not force:
             qs = qs.filter(yaml_layout="")
 
@@ -404,7 +406,7 @@ class Command(BaseCommand):
             self.stdout.write(
                 self.style.WARNING(
                     "No DeviceViews to process "
-                    "(all already have yaml_layout; use --force to overwrite)."
+                    "(no CSS layout, or yaml_layout already set; use --force to overwrite)."
                 )
             )
             return

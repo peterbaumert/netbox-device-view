@@ -1,6 +1,5 @@
 """End-to-end import from a Git Data Source that NetBox clones and synchronizes itself."""
 
-import re
 import shutil
 import tempfile
 import uuid
@@ -144,12 +143,8 @@ class GitDataSourceImportTests(TransactionTestCase):
 
         device_view = DeviceView.objects.get(device_type=self.device.device_type)
         self.assertEqual(device_view.yaml_layout, EXAMPLE_YAML.read_text())
-        self.assertEqual(device_view.render_mode, RenderMode.CSS)
+        self.assertEqual(device_view.render_mode, RenderMode.SVG)
         tab = self.client.get(
             reverse("dcim:device_deviceview", kwargs={"pk": self.device.pk})
         )
-        first_row = re.search(
-            r'grid-template-areas:\s*"([^"]+)"', device_view.grid_template_area
-        )
-        self.assertIsNotNone(first_row)
-        self.assertContains(tab, first_row.group(1))
+        self.assertTrue(tab.context["use_svg"])
