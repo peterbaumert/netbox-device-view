@@ -70,9 +70,8 @@ jobs:
         if: ${{ steps.release.outputs.pr }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ fromJson(steps.release.outputs.pr).number }}
         run: |
-          python3 .github/scripts/release_thanks.py "$PR_NUMBER"
+          python3 .github/scripts/release_thanks.py "${{ fromJson(steps.release.outputs.pr).number }}"
           git add CHANGELOG.md
           git diff --cached --quiet || git commit -m "docs: thank the contributors of ${VERSION}"
           git push
