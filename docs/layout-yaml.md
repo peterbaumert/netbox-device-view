@@ -175,7 +175,9 @@ variants:
 
 A variant adds its elements to the base elements of its view. A variant element replaces the base element that has the same key. The result must also obey the rectangle rule above.
 
-Use variants only in a layout with one view, and set `view` to that view. The CSS renderer writes no variants for a layout with a front and a rear view. The Data Source import rejects a variant in such a layout, and a variant whose `view` is not in `views`.
+In a layout with a front and a rear view, set `view` to the face that shows the module. Each face shows the variant of its own installed module, thus a front module and a rear module can be active at the same time. **Such a layout needs the SVG render mode:** the CSS renderer writes no variants for a layout with a front and a rear view.
+
+The [Data Source import](import-from-data-source.md) selects SVG for such a layout. It rejects a variant whose `view` is not in `views`.
 
 ---
 

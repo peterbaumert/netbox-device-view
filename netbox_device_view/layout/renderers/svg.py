@@ -71,7 +71,7 @@ with no label and no interactivity.
 from __future__ import annotations
 
 import html
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 
 from ..model import (
@@ -120,6 +120,7 @@ def render(
     layout: NormalizedLayout,
     variant_name: str | None = None,
     cells: Mapping[str | None, Mapping[str, PortCell]] | None = None,
+    module_models: Collection[str] = (),
 ) -> str:
     """
     Render a NormalizedLayout to one or more SVG strings.
@@ -138,6 +139,10 @@ def render(
     cells:
         ``{"front" | "rear": {key: PortCell}}``; each view takes the cells of
         its ``drawn_face()``.
+    module_models:
+        The models of the installed modules. Without a ``variant_name``, each
+        view renders its own variant for them, so a front and a rear module
+        can both be active.
 
     Returns
     -------
@@ -150,7 +155,7 @@ def render(
         _render_view(
             view,
             data_face=face,
-            variant_name=variant_name,
+            variant_name=variant_name or view.installed_variant(module_models),
             cells=cells.get(drawn_face(face, view)),
         )
         for face, view in face_views(layout)

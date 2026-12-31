@@ -32,9 +32,6 @@ from .layout import (
     get_css_for_device_view,
     get_svg_for_device_view,
 )
-from .layout import (
-    parse as parse_layout,
-)
 from .layout.renderers.svg import PortCell
 from .models import DeviceView
 
@@ -152,22 +149,6 @@ def active_panel_key(obj):
     if obj.virtual_chassis is None:
         return None
     return obj.vc_position
-
-
-def _detect_variant(member_modules, device_view) -> str | None:
-    """Return the first installed module model name that matches a known variant,
-    or None if no variant applies."""
-    if not device_view.has_yaml_layout:
-        return None
-    layout = parse_layout(device_view.yaml_layout)
-    view = layout.front or layout.rear
-    if view is None or not view.variants:
-        return None
-    installed_models = {m.module_type.model for m in member_modules}
-    for variant_name in view.variants:
-        if variant_name in installed_models:
-            return variant_name
-    return None
 
 
 # format_html_join() escapes a plain-string separator.
@@ -365,7 +346,7 @@ def prepare_svg(obj, user, cable_colors=False):
             states = device_components(member, user)
             svg = get_svg_for_device_view(
                 device_view,
-                variant_name=_detect_variant(member_modules, device_view),
+                module_models={m.module_type.model for m in member_modules},
                 cells=_svg_cells(states, cable_colors),
             )
             if states:

@@ -505,11 +505,6 @@ def _compile_variants(
     rules: _Rules,
 ) -> None:
     # Second pass: compile variants into each affected view
-    # The CSS renderer writes variants only for a layout with one face.
-    if rules.strict and raw_variants and set(_VIEW_NAMES) <= compiled_views.keys():
-        raise LayoutParseError(
-            "variants: a layout with both a front and a rear view cannot have variants."
-        )
     for variant_name, variant_data in raw_variants.items():
         where = f"variants.{variant_name}"
         if rules.strict and not (

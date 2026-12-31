@@ -406,15 +406,11 @@ def rear_only(data):
 
 
 class TestVariantViews:
-    """Strict layouts accept only the variants that the CSS renderer writes."""
+    """Strict layouts accept only a variant of a view that the layout has."""
 
     @pytest.mark.parametrize(
         ("change", "message"),
         [
-            (
-                separate_faces,
-                "variants: a layout with both a front and a rear view cannot have variants",
-            ),
             (
                 lambda d: d["variants"]["NM-2X"].update(view="rear"),
                 "variants.NM-2X.view: the layout has no rear view",
@@ -439,6 +435,23 @@ class TestVariantViews:
     )
     def test_accepted_variants_are_rendered(self, change):
         assert ".deviceview.moduleNM-2X.area {" in render_css(strict(layout(change)))
+
+    @pytest.mark.parametrize("face", ["front", "rear"])
+    def test_a_layout_with_both_faces_accepts_a_variant_and_requires_svg(self, face):
+        def change(data):
+            separate_faces(data)
+            data["variants"]["NM-2X"].update(view=face)
+
+        parsed = strict(layout(change))
+        assert parsed.requires_svg
+        assert list(parsed.views[face].variants) == ["NM-2X"]
+
+    @pytest.mark.parametrize(
+        "change",
+        [lambda d: None, lambda d: (separate_faces(d), d.pop("variants"))],
+    )
+    def test_other_layouts_do_not_require_svg(self, change):
+        assert not strict(layout(change)).requires_svg
 
     @pytest.mark.parametrize("views", [{}, {"front": {"elements": [{"key": "p1"}]}}])
     def test_lenient_parse_adds_the_view_of_a_variant_with_its_face(self, views):

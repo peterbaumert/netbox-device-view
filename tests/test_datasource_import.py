@@ -936,13 +936,35 @@ class StrictYamlImportTests(DataSourceImportTestBase):
                 self.assertNotContains(response, "Apply import")
         self.assertFalse(DeviceView.objects.exists())
 
+    def test_variants_of_a_layout_with_both_faces_select_svg(self):
+        self.grant(DeviceView, "change")
+        content = (
+            "views:\n  front: {elements: [{key: p1}]}\n  rear: {elements: [{key: p1}]}\n"
+            "variants:\n  NM:\n    view: rear\n"
+            "    elements: [{key: te1, at: {row: 1, col: 2}}]\n"
+        )
+        for name, existing in (("create", False), ("replace", True)):
+            with self.subTest(name):
+                DeviceView.objects.all().delete()
+                if existing:
+                    DeviceView.objects.create(
+                        device_type=self.device_type, grid_template_area="x"
+                    )
+                self.write_file("examples/faces.yaml", content.encode())
+                self.source.sync()
+                datafile = self.datafile("examples/faces.yaml")
+                response = self.review(
+                    [(datafile, self.device_type)],
+                    replace=[datafile] if existing else [],
+                )
+                self.apply(response.context["review"].token)
+                view = DeviceView.objects.get()
+                self.assertEqual(view.render_mode, RenderMode.SVG)
+                self.assertEqual(view.yaml_layout, content)
+
     def test_variants_that_do_not_render_are_rejected(self):
         variant = "variants:\n  NM:\n    view: rear\n    elements: [{key: te1}]\n"
         layouts = {
-            "both-faces": (
-                "views:\n  front: {elements: [{key: p1}]}\n  rear: {elements: [{key: p1}]}\n",
-                "variants: a layout with both a front and a rear view cannot have variants.",
-            ),
             "undefined-view": (
                 "views:\n  front: {elements: [{key: p1}]}\n",
                 "variants.NM.view: the layout has no rear view.",
