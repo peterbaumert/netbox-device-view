@@ -90,6 +90,8 @@ views:
         css_classes: [dv-art-rj45]
 ```
 
+![An appliance with RJ45, SFP, USB, fan and power socket artwork](assets/hardware-artwork.png)
+
 Available decorative shapes include `panel`, `handle`, `vent`, `vent-strip`,
 `fan`, `tray`, `led`, `screw`, `slot`, `lcd`, `text`, `power`,
 `audio`, `dc`, `usb-c`, `usb2`, `usb3`, `dp`, `hdmi`, `lock`,
@@ -172,7 +174,7 @@ y = PADDING + (row - 1) × (cell_size + GAP)
 
 ## Patch panels
 
-Patch panels produce **two `<svg>` elements** — one with `data-face="front"` and one with `data-face="rear"`. Both are rendered side by side in a flex wrapper.
+Patch panels produce **two `<svg>` elements** — one with `data-face="front"` and one with `data-face="rear"`. Both are rendered together in a flex wrapper, the front face first.
 
 Use `cell_size: 0` in the YAML canvas to enable auto sizing for patch panels.
 

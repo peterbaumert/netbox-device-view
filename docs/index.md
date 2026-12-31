@@ -14,7 +14,7 @@ Renders a visual front/rear panel of a device's physical ports and interfaces di
 - **Cable colour mode** — fills each port with the attached cable's colour
 - **Module variants** — swap port layouts when a module is installed
 - **Virtual Chassis** — renders each VC member as a separate panel
-- **Patch panels** — front and rear faces rendered side by side
+- **Patch panels** — front and rear faces rendered together
 - **Import from a Data Source**: review and import YAML and CSS layouts from a NetBox Data Source, for example a Git repository
 
 ## Quick links
