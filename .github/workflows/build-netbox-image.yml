@@ -5,11 +5,9 @@ on:
     branches: [main]
     paths:
       - "Dockerfile"
-  release:
-    types: [published] # same trigger release.yml uses to publish to PyPI -- rebuild right after a new plugin version actually lands there
   schedule:
     - cron: "0 2 * * 1" # Monday 02:00 UTC -- catches upstream NetBox stable releases even when nothing plugin-side changes
-  workflow_dispatch: {}
+  workflow_dispatch: {} # also started by release-please.yml after each PyPI publish
 
 permissions:
   contents: read
