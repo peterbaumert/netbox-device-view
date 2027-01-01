@@ -12,6 +12,7 @@ permissions:
   contents: write
   pull-requests: write
   id-token: write
+  actions: write # start the NetBox image build
 
 jobs:
   release-please:
@@ -95,3 +96,10 @@ jobs:
       - name: Publish to PyPI
         if: ${{ steps.release.outputs.release_created }}
         uses: pypa/gh-action-pypi-publish@release/v1
+
+      # A release created with GITHUB_TOKEN does not trigger other workflows, so start the build here
+      - name: Build the NetBox image with the new version
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build-netbox-image.yml --ref main
